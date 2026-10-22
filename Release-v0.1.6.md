@@ -32,9 +32,10 @@ values remain free text. Capability snapshots do not certify every native versio
 The [supported subsets](Providers#f1f2-supported-subsets) list the precise scope.
 
 Local validation: 350 Pester tests and PSScriptAnalyzer passed on PowerShell 7.6.7,
-Windows 10.0.26300. Payload build and release metadata checks passed. Release CI
-must validate minimum/current PowerShell and the exact installer lifecycle before
-publication. See [release evidence](Release-Status) for the completed run.
+Windows 10.0.26300. Payload build and release metadata checks passed. [Release CI](https://github.com/JackScott7/PS7-Completion/actions/runs/39861223746)
+passed minimum/current PowerShell and the exact installer lifecycle before
+publication. Downloaded installer checksums and WinGet version/hash metadata were
+also verified. See [release evidence](Release-Status) for the run and installer hash.
 
 Install the Windows x64 EXE from the
 [v0.1.6 release](https://github.com/JackScott7/PS7-Completion/releases/tag/v0.1.6),

@@ -8,11 +8,22 @@ The public API and inventory remain four commands and 34 providers. Exact subset
 and native snapshots are in [Providers](Providers#f1f2-supported-subsets) and the
 [release notes](Release-v0.1.6).
 
-Release CI validation and publication are pending. Installer tests run only on
-disposable hosted Windows runners; no local installation is used as evidence.
-The workflow gates publication on current/minimum PowerShell checks, exact-EXE
-install/reinstall/synthetic upgrade/uninstall, installed-file equality and
-verification of uploaded asset hashes. This is not the v0.1-to-v0.5 migration gate.
+[Release run 39861223746](https://github.com/JackScott7/PS7-Completion/actions/runs/39861223746)
+passed and [v0.1.6 was published](https://github.com/JackScott7/PS7-Completion/releases/tag/v0.1.6).
+The run passed current/minimum PowerShell checks, exact-EXE install/reinstall,
+synthetic 0.1.6-to-0.1.7 upgrade, retained-version/uninstall checks, installed-file
+equality and uploaded-asset hash verification. The retained installer result is
+Passed on Microsoft Windows 10.0.26100 / PowerShell 7.6.6. Tests ran on a disposable
+GitHub-hosted runner, not on the developer workstation. This synthetic upgrade is
+not the v0.1-to-v0.5 migration gate.
+
+Downloaded release assets were checked independently against SHA256SUMS.txt.
+The installer SHA256 is
+`7891860dfb7e0ad3d25c2f621ac2e85b238c4f3a9d8c6b4f97aabb2e50068b1a`.
+The generated WinGet metadata matches version 0.1.6 and the installer hash.
+The release includes the unsigned Windows x64 EXE, checksums and WinGet metadata;
+no module ZIP is published. See the run's release-installer-evidence artifact for
+install/reinstall/upgrade/uninstall logs and result.json.
 
 F3-F6, the prescribed reference performance acceptance, broader recovery/tool
 compatibility and public WinGet distribution remain open. v0.1.5 performance
