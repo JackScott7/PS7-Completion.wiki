@@ -1,4 +1,24 @@
-# v0.1.4 release evidence
+# Release evidence
+
+## v0.1.6 - F1/F2 provider contexts
+
+Local validation on 2026-10-23: 350 Pester tests, PSScriptAnalyzer, staged-payload
+build and release metadata checks pass on Windows 10.0.26300 / PowerShell 7.6.7.
+The public API and inventory remain four commands and 34 providers. Exact subsets
+and native snapshots are in [Providers](Providers#f1f2-supported-subsets) and the
+[release notes](Release-v0.1.6).
+
+Release CI validation and publication are pending. Installer tests run only on
+disposable hosted Windows runners; no local installation is used as evidence.
+The workflow gates publication on current/minimum PowerShell checks, exact-EXE
+install/reinstall/synthetic upgrade/uninstall, installed-file equality and
+verification of uploaded asset hashes. This is not the v0.1-to-v0.5 migration gate.
+
+F3-F6, the prescribed reference performance acceptance, broader recovery/tool
+compatibility and public WinGet distribution remain open. v0.1.5 performance
+numbers are historical and were not remeasured for this patch.
+
+## Historical v0.1.4 release evidence
 
 Scope: normal private patch release, not acceptance of the v0.5/v1.0 milestones.
 The earlier [MVP record](https://github.com/JackScott7/PS7-Completion/wiki/MVP-Status) is historical, including its ZIP artifacts.

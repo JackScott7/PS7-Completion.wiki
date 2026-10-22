@@ -19,6 +19,7 @@ Find setup help, supported completion syntax, and project documentation here.
 
 ## Release notes
 
+- [v0.1.6](Release-v0.1.6)
 - [v0.1.5](Release-v0.1.5)
 - [v0.1.4](Release-v0.1.4)
 - [v0.1.3](Release-v0.1.3)

@@ -1,4 +1,4 @@
-# Bundled provider support in v0.1.5
+# Bundled provider support in v0.1.6
 
 Providers support the explicit subsets below, not every native CLI feature. They
 never execute the command being completed. Unknown options conservatively suppress
@@ -9,11 +9,11 @@ arguments, with alphabetical ordering within each group across all providers.
 
 | Provider | Commands and supported argument behavior |
 | --- | --- |
-| ssh / ssh.exe | Flags `-4 -6 -A -a -C -N -T -t -V -v`; recognizes operands for `-F -i -J -L -p -R -l -o -D`. Suggests literal Host aliases only at destination position, including `user@` prefixes; honors a literal `-F` config or `-F none`. Stops after a destination. |
-| winget / winget.exe | `install show search list upgrade uninstall export import source`; common help/query/identity/source/exact flags where applicable; scope and architecture values; import/export file operands remain free text. Basic source subcommands are static. No package enumeration, remote search, or remote source queries. |
-| schtasks / schtasks.exe | `/Create /Delete /Query /Change /Run /End /ShowSid`; operation-specific flags, finite `/SC`, `/FO`, `/RL` values; existing task paths after `/TN` except creation. Recognizes `/S /U /P` operands and avoids local names for remote targets. |
-| sc.exe (provider ID `services`) | `query queryex start stop qc config create delete description`; existing internal service names in applicable positions; `key= value` syntax for query/config/create with finite type/state/start/error/tag values. Creation names, binary paths and descriptions remain free text. |
-| taskkill / taskkill.exe | `/PID /IM /FI /F /T /? /S /U /P`; local PID/image values after their respective selectors, including repeated selectors. Filter expressions and credentials remain free text. |
+| ssh / ssh.exe | Flags `-4 -6 -A -a -C -N -T -t -V -v`; recognizes operands for `-F -i -J -L -p -R -l -o -D`. Suggests literal Host aliases only at destination position, including `user@` prefixes; honors a literal `-F` config or `-F none`. Completes local -i/-F paths and attached operands; honors --. Stops after a destination. |
+| winget / winget.exe | `install show search list upgrade uninstall export import source`; common help/query/identity/source/exact flags where applicable; scope and architecture values; local import/export paths; long-option equals values; source add/list/update/remove/reset/export/edit with separate option/value tables. No package enumeration, remote search, or remote source queries. |
+| schtasks / schtasks.exe | `/Create /Delete /Query /Change /Run /End /ShowSid`; operation-specific flags, finite `/SC`, `/FO`, `/RL` values, schedule-dependent options/modifiers and quoted day/month lists; existing task paths after `/TN` except creation. Recognizes `/S /U /P` operands and avoids local names for remote targets. |
+| sc.exe (provider ID `services`) | `query queryex start stop qc config create delete description`; existing internal service names in applicable positions; `key= value` syntax for query/config/create with finite type/state/start/error/tag values. Built-in account names, slash-separated local dependencies and interactive type refinement. Creation names, binary paths and descriptions remain free text. |
+| taskkill / taskkill.exe | `/PID /IM /FI /F /T /? /S /U /P`; local PID/image values after their respective selectors, including repeated selectors. Quoted filter names, per-field operators and STATUS values; other filter values and credentials remain free text. |
 
 Windows `ping` / `ping.exe` is also bundled (provider ID `ping`). It supports
 `-t -a -f -R -p -4 -6 /?`, and consumes values for
@@ -108,3 +108,44 @@ For troubleshooting, inspect Get-PS7CompletionProvider, clear data with
 Clear-PS7CompletionCache and retry in a fresh shell with the intended exclusions.
 Debug messages may contain local paths; do not paste sensitive output into issues.
 No result on a slow/unavailable query is intentional; there is no stale-data fallback.
+
+## F1/F2 supported subsets
+
+
+- WinGet source: add/list/update/remove/reset/export/edit; common help, logging,
+  interaction and proxy switches. Add supports name/arg/type aliases, trust level,
+  header, agreements and the explicit flag. Edit supports name and explicit boolean
+  aliases. Reset supports force. Source names, URLs and headers remain free text;
+  sources are never enumerated. Newer help can differ from older documentation.
+- Schtasks: schedule-dependent day/month/modifier, idle, event, delay, repetition,
+  duration and end-time switches. Quoted comma-separated day/month values retain
+  preceding members and exclude duplicates. Monthly ordinal modifiers select
+  weekdays; LASTDAY suppresses days. ONCE/trigger schedules have no numeric modifier.
+  Free-form dates, times, event channels and XPath expressions have no invented
+  suggestions. Option filtering guides valid combinations; it is not a full native
+  validator. Before /SC is known, common options remain available.
+- sc.exe: separate key/value operands, query/service-name separation, repeated
+  interactive type refinement, built-in service accounts and slash-separated local
+  service dependencies. Dependency groups beginning with + remain free text.
+  Remote contexts never enumerate local service names.
+- Taskkill: quoted /FI name, per-field operator and STATUS finite-value grammar.
+  Candidates replace the whole filter, using single spaces between grammar parts.
+  Numeric fields, accounts, titles, DLLs and image names in filters remain free
+  text. Filters never enumerate processes. Remote filters exclude STATUS and
+  WINDOWTITLE. Only /PID and /IM enumerate local process data.
+- SSH: case-insensitive directives, equals separators, double-quoted tokens,
+  quoted # characters, comments, local Include paths, Match all, and conditional
+  state across included files. Host resets conditional state. Other Match blocks
+  suppress Includes until Host or Match all; conditions are never evaluated.
+  Host aliases form a static inventory, not an effective per-host configuration.
+  Wildcard and negated aliases are omitted. Unbalanced quoted lines are skipped;
+  malformed Match lines conservatively suppress Includes. Environment/token
+  expansion, user-home lookup beyond ~/, remote Includes and conditional execution
+  remain unsupported. Existing size, depth, file-count and deadline bounds apply.
+
+Reference links and version snapshots are recorded in [the capability fixture](https://github.com/JackScott7/PS7-Completion/blob/main/tests/Fixtures/detailed-contexts.psd1). Native help was read
+only during implementation, never from a completion callback.
+
+Local path completion is limited to one literal directory on fixed drives. Network
+paths and reparse points are skipped. Scans inspect at most 4096 entries with
+cooperative 100 ms checks; this does not bound an individual filesystem call.

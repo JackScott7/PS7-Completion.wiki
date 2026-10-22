@@ -1,6 +1,6 @@
 # PS7-Completion roadmap
 
-Reconciled against the v0.1.5 release implementation on 2026-10-22.
+Reconciled against the v0.1.6 release implementation on 2026-10-23.
 The private MVP is implemented, with partial v0.5 work already present. Public
 distribution and full v0.5 acceptance remain open. Checked items reference the
 implementation and recorded evidence. Current patch results are in [release evidence](https://github.com/JackScott7/PS7-Completion/wiki/Release-Status).
@@ -44,7 +44,7 @@ Prerelease tags must have explicit prerelease metadata consistent with the modul
 manifest; do not use a four-component numeric version to imitate SemVer labels.
 
 The initial private MVP was stabilized on `release/0.1`; the inspected checkout
-is now `main` at v0.1.5. Later release branches remain planned and should not be
+is now `main` at v0.1.6. Later release branches remain planned and should not be
 created before their work begins.
 
 Each milestone inherits every earlier acceptance gate. A release cannot trade an
@@ -63,22 +63,22 @@ custom providers, context-sensitive built-in providers, literal quoting, isolate
 queries, TTL caching, versioned builds and installer lifecycle CI. Test and measurement
 results, specific limitations and the private-delivery boundary are in MVP status.
 
-The manifest and registry now contain **v0.1.5 and 34 bundled providers**, versus
+The manifest and registry now contain **v0.1.6 and 34 bundled providers**, versus
 the original five-provider requirement. The additional providers and command-first
 menu ordering expand scope; they do not close the inherited release gates.
-See [provider coverage](https://github.com/JackScott7/PS7-Completion/wiki/Providers), [release notes](https://github.com/JackScott7/PS7-Completion/wiki/Release-v0.1.5), and
+See [provider coverage](https://github.com/JackScott7/PS7-Completion/wiki/Providers), [release notes](https://github.com/JackScott7/PS7-Completion/wiki/Release-v0.1.6), and
 the [changelog](https://github.com/JackScott7/PS7-Completion/blob/main/CHANGELOG.md).
 
-| Area | Position at v0.1.5 |
+| Area | Position at v0.1.6 |
 | --- | --- |
 | M1–M4 | Implemented; original MVP evidence recorded, with subsequent provider additions. |
 | M5 | Private packaging implemented; broader installer certification and public distribution remain open. |
-| M6 | Validation infrastructure and 273 local tests pass; v0.1.5 improves import p95, but the cold-import target remains open. |
+| M6 | Validation infrastructure and 350 local tests pass; v0.1.5 improves import p95, but the cold-import target remains open. |
 | F1–F6 / v0.5 | Partial implementation, not accepted; see the progress table below. |
 | v0.10 / v1.0 | Future acceptance milestones; no completion claim. |
 
 Evidence freshness: the original 68-test MVP record is historical. The current
-release passes 273 local tests and analyzer checks. Python-script routing, pip parity
+release passes 350 local tests and analyzer checks. Python-script routing, pip parity
 and installer-only packaging are implemented. See [release evidence](https://github.com/JackScott7/PS7-Completion/wiki/Release-Status)
 for current measurements and the gated publication workflow.
 
@@ -252,12 +252,13 @@ may be reclassified as a v0.5 enhancement merely to close the milestone.
 
 ## Branch `release/0.5` - broaden coverage and harden operation
 
-Existing work contributes to these items, but none has complete v0.5 exit evidence:
+F1/F2 have implementation and fixture evidence for their documented subsets in
+v0.1.6. F3-F6 and inherited gates still block full v0.5 acceptance:
 
 | Item | Already present | Remaining acceptance work |
 | --- | --- | --- |
-| F1 | Finite scheduling/service/WinGet values; shared native-syntax helper consumes recognized `--option=value` operands and stops at `--`. | Safe local path suggestions; per-tool repeated/attached/end-of-options rules and fixtures. Shared-helper behavior does not establish support in the original five providers. |
-| F2 | Basic WinGet source subcommands, service key/value handling, SSH Include parsing and local linked-config support. | Detailed capability/version fixtures, schedule combinations, taskkill filter grammar and further safe SSH syntax coverage. |
+| F1 | Local SSH/WinGet paths, attached/equals/repeated operands, finite values and wrong-position fixtures in v0.1.6. | Broader tool-version certification belongs to F4; no claim of exhaustive native grammar. |
+| F2 | Separate source tables/version snapshots, schedule combinations, service dependencies/accounts, filter grammar and safe SSH syntax in v0.1.6. | Supported subsets are explicit in Providers and capability fixtures; cross-version expansion remains F4. |
 | F3 | Bounded SSH traversal, 128-entry cache, TTL and clear-generation semantics. | Large-input/result/memory measurements and refresh/race evidence across supported data sources. |
 | F4 | Minimum/current PowerShell CI and fresh-shell exclusion tests. | Broader native-tool version, missing-executable, read-denied and repeated-import compatibility matrix. |
 | F5 | Automated disposable-runner lifecycle, isolated builds, checksums and manifest generator. | Actual v0.1 → v0.5 upgrade evidence, expanded recovery coverage and public metadata/manifest validation when distribution resumes. |
@@ -267,13 +268,13 @@ Implementation references: `Private/NativeSyntax.ps1`, `Private/Queries.ps1`,
 `Workers/SshConfig.ps1`, provider files under `Completions/`, core/provider tests,
 and the build/installer scripts (runtime paths are under `src/PS7-Completion/`).
 
-- [ ] **F1: Complete option-value behavior for the supported inventory.** Add safe
+- [x] **F1: Complete option-value behavior for the supported inventory.** Add safe
   local path completion for SSH `-i`/`-F` and applicable WinGet import/export paths;
   handle provider-supported `--option=value`, repeated options, attached operands
   and end-of-options syntax only where the native tool supports them. Add finite
   value suggestions for validated scheduling and service configuration options.
   Every addition updates capability fixtures and wrong-position tests.
-- [ ] **F2: Improve detailed provider contexts.** Add fixture-backed WinGet nested
+- [x] **F2: Improve detailed provider contexts.** Add fixture-backed WinGet nested
   `source` command options and version capability tables; expand schtasks schedule
   combinations, sc query/configuration key-value handling and taskkill filter
   grammar suggestions. Expand SSH alias/config syntax coverage without evaluating
@@ -292,6 +293,12 @@ and the build/installer scripts (runtime paths are under `src/PS7-Completion/`).
 - [ ] **F6: Improve contributor feedback.** Add provider contract checks, per-provider
   coverage reports and a documented debugging recipe that does not emit private
   data by default. Preserve the amended four-command public API.
+
+F1/F2 evidence: `tests/Completions/OptionValues.Tests.ps1`,
+`tests/Completions/DetailedContexts.Tests.ps1`, both capability fixtures under
+`tests/Fixtures/`, [supported subsets](Providers#f1f2-supported-subsets), and
+[the v0.1.6 release record](Release-v0.1.6). The 350-test local suite and analyzer
+pass; exact-artifact release CI is recorded separately in Release-Status.
 
 Implementation areas: provider metadata/helpers, fixture matrix, isolated-process
 tests, packaging validation scripts and CI. **Exit:** all MVP gates plus fixtures
