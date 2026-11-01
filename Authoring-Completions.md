@@ -1,47 +1,75 @@
-# Authoring providers
+# Create completions for your own tool
 
-Users register providers without editing the module. Import PS7-Completion, then:
+You can teach PS7-Completion what to suggest for your own command. You do not need to edit the module or change your tool. This guide uses a fictional command called `mytool`.
+
+## 1. Create a completion file
+
+Create a folder named `completions` in your home folder, then create and open a file in it:
 
 ```powershell
-Register-PS7CompletionProvider -Name mytool -CommandName mytool,mytool.exe -Path ./mytool.ps1
+New-Item -ItemType Directory -Force -Path "$HOME/completions" | Out-Null
+notepad "$HOME/completions/mytool.ps1"
 ```
 
-Alternatively pass `-ScriptBlock { param($context) ... }`. Scriptblocks run in
-their original scope; use `.GetNewClosure()` if you need to capture local variables
-when constructing a provider in another function. Names are simple identifiers;
-executable names cannot contain paths or shadow existing PowerShell aliases.
-Use `sc.exe`, not `sc`. Registration may replace another module's native completer.
-The module cannot detect or restore it. Restart the shell to change exclusions.
-
-Duplicate provider IDs require `-Force`. Replacement must retain the same executable
-names to avoid abandoned callbacks. Another enabled provider cannot own the same
-command. Excluded bundled providers can be replaced explicitly by a custom provider.
-Get-PS7CompletionProvider reports Enabled, Loaded, Status and Source. Status is
-Registered (lazy file), Loaded, Excluded or Failed; a later successful request
-recovers a failed provider. Clear-PS7CompletionCache clears bundled query data only.
-
-A provider file returns exactly one scriptblock. That scriptblock takes a context
-and emits only CompletionResult objects:
+If Notepad asks to create the file, choose **Yes**. Paste the following into the file and save it:
 
 ```powershell
 {
     param($Context)
+
     if ($Context.ArgumentIndex -eq 0) {
-        New-PS7CompletionResult -Candidate @('build', 'test', 'deploy') -WordToComplete $Context.WordToComplete
+        New-PS7CompletionResult -Candidate 'build', 'test', 'deploy' -WordToComplete $Context.WordToComplete
+    }
+    elseif ($Context.ArgumentIndex -eq 1 -and $Context.PreviousArguments[0] -eq 'deploy') {
+        New-PS7CompletionResult -Candidate 'development', 'staging', 'production' -WordToComplete $Context.WordToComplete
     }
 }
 ```
 
-The framework constructs context using AST extents. Arguments exclude the command,
-retain original quoting, stop at the cursor, and use a zero-based ArgumentIndex.
-See [the context contract](https://github.com/JackScott7/PS7-Completion/wiki/Specification#runtime-contract). Never evaluate an
-argument, split input on spaces, or execute the command being completed.
+Keep the opening and closing braces: the file must contain one scriptblock. The first list suggests commands after `mytool`. The second list suggests environments after `mytool deploy`.
 
-The context also exposes `Values` (safely decoded literal arguments),
-`PreviousArguments` (only completed arguments before the current slot) and
-`IsSupported`. Unsupported expression contexts never invoke your provider. Values
-are parsed, never evaluated; variables, subexpressions and splatting are unsupported.
-Numeric literals, quoted words and escaped literal characters are supported.
+## 2. Register it
+
+In PowerShell 7, run:
+
+```powershell
+Import-Module PS7-Completion
+Register-PS7CompletionProvider -Name mytool -CommandName mytool,mytool.exe -Path "$HOME/completions/mytool.ps1"
+```
+
+`-Name` is a unique name for the provider. `-CommandName` lists the names you type to run the tool. `-Path` points to the file you just saved. The file is loaded the first time you request a completion.
+
+## 3. Try it
+
+Type `mytool bu` and press **Tab**: it should suggest `build`. Type `mytool deploy sta` and press **Tab**: it should suggest `staging`. You do not need to run either command to test its completion.
+
+## 4. Make it yours and keep it
+
+Replace `mytool` and `mytool.exe` in the registration command with the names of your tool. Give the provider a unique `-Name`, and change the lists in the file to your tool's commands and values. `ArgumentIndex` starts at zero: `0` is the first word after the command, `1` is the second. `PreviousArguments[0]` is the first argument already typed. The helper filters the list as you type and quotes suggestions when needed.
+
+Registration lasts for the current PowerShell session. To load it every time, run `notepad $PROFILE`, create the file if asked, and add these lines (using your own names and path):
+
+```powershell
+Import-Module PS7-Completion
+Register-PS7CompletionProvider -Name mytool -CommandName mytool,mytool.exe -Path "$HOME/completions/mytool.ps1"
+```
+
+Save the profile and open a new PowerShell 7 window. If the profile folder does not exist, create it first with `New-Item -ItemType Directory -Force -Path (Split-Path $PROFILE)`.
+
+## If it does not work
+
+- Check that PS7-Completion is installed and imported, the file path is correct, and `-CommandName` matches the name you type.
+- Run `Get-PS7CompletionProvider | Where-Object Name -eq 'mytool'` to check registration and status. Replace `mytool` with your provider name.
+- A provider file is loaded once per module instance. After editing it, open a new PowerShell window or register it again with `-Force` and the same command names.
+- The provider must return completion results only. Extra output, warnings, and errors cause its results to be discarded. Use `$DebugPreference = 'Continue'` temporarily to see failure details; restore it to `'SilentlyContinue'` afterward.
+
+## More about providers
+
+A provider is trusted PowerShell code running in your session. Keep it fast, local and read-only, and only use code you trust. Registration can replace another module's native completer; the previous completer is not restored automatically.
+
+You can also register an inline `-ScriptBlock` instead of a file. Duplicate provider names require `-Force`, and replacements must keep the same executable names. Another enabled provider cannot own the same command. Executable names cannot be paths or PowerShell aliases; for example, use `sc.exe`, not `sc`.
+
+The context has `WordToComplete`, zero-based `ArgumentIndex`, `PreviousArguments`, `Arguments`, `Values`, `CommandAst`, and `CursorPosition`. Arguments retain their original quoting; values are safely decoded literals. Unsupported expressions do not invoke the provider. See [the context contract](Specification#runtime-contract) for details. Never evaluate arguments, split input on spaces, or execute the command being completed.
 
 ## Python scripts: direct and interpreter invocation
 
